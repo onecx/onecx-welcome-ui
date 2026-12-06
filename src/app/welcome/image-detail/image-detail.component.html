@@ -33,7 +33,7 @@
           </ng-template>
           <div [formGroup]="formGroup" class="flex flex-wrap flex-column gap-4 justify-content-between">
             <div>
-              <p-float-label variant="on">
+              <p-floatlabel variant="on">
                 <p-select
                   id="wc_detail_form_object_fit"
                   styleClass="w-full"
@@ -46,10 +46,10 @@
                 >
                 </p-select>
                 <label for="wc_detail_form_object_fit">{{ 'IMAGE.OBJECT_FIT' | translate }}</label>
-              </p-float-label>
+              </p-floatlabel>
             </div>
             <div class="flex flex-column row-gap-1">
-              <p-float-label variant="on">
+              <p-floatlabel variant="on">
                 <input
                   pInputText
                   type="text"
@@ -62,7 +62,7 @@
                   tooltipEvent="hover"
                 />
                 <label for="wc_detail_form_object_position">{{ 'IMAGE.OBJECT_POSITION' | translate }}</label>
-              </p-float-label>
+              </p-floatlabel>
               <div class="text-xs">
                 {{ 'IMAGE.FORMAT' | translate }}:
                 <div style="max-width: 230px">
@@ -71,7 +71,7 @@
               </div>
             </div>
             <div class="flex flex-column row-gap-1">
-              <p-float-label variant="on">
+              <p-floatlabel variant="on">
                 <input
                   pInputText
                   type="text"
@@ -84,7 +84,7 @@
                   tooltipEvent="hover"
                 />
                 <label for="wc_detail_form_background">{{ 'IMAGE.BACKGROUND_COLOR' | translate }}</label>
-              </p-float-label>
+              </p-floatlabel>
               <div class="text-xs">{{ 'IMAGE.FORMAT' | translate }}: [ <b>unset</b> | color-name | color-value ]</div>
             </div>
           </div>
@@ -92,7 +92,7 @@
       </div>
       @if (imageIndex() > -1) {
         @let info = imageInfos()[imageIndex()];
-        <p-float-label variant="on">
+        <p-floatlabel variant="on">
           <input
             pInputText
             type="text"
@@ -106,7 +106,7 @@
             tooltipEvent="hover"
           />
           <label for="wc_detail_url">{{ 'IMAGE.URL' | translate }}</label>
-        </p-float-label>
+        </p-floatlabel>
       }
     </div>
 
