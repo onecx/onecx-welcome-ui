@@ -3,8 +3,9 @@ import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { FormControl, FormGroup } from '@angular/forms'
 import { of, throwError } from 'rxjs'
-import { TranslateTestingModule } from 'ngx-translate-testing'
+import { TranslateService } from '@ngx-translate/core'
 
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 import { PortalMessageService } from '@onecx/angular-integration-interface'
 
 import { ImageInfo, ImagesInternalAPIService, ImageDataResponse, ObjectFit } from 'src/app/shared/generated'
@@ -52,21 +53,21 @@ describe('ImageDetailComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [
-        ImageDetailComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('src/assets/i18n/de.json'),
-          en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [ImageDetailComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         provideNoopAnimations(),
-        { provide: PortalMessageService, useValue: msgServiceSpy },
-        { provide: ImagesInternalAPIService, useValue: imageServiceSpy }
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
+        { provide: ImagesInternalAPIService, useValue: imageServiceSpy },
+        { provide: PortalMessageService, useValue: msgServiceSpy }
       ]
-    }).compileComponents()
+    })
+      .compileComponents()
+      .then(() => TestBed.inject(TranslateService).setFallbackLang('en'))
   }))
 
   beforeEach(() => {

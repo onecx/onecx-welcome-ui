@@ -2,10 +2,11 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { provideRouter } from '@angular/router'
-import { TranslateTestingModule } from 'ngx-translate-testing'
+import { TranslateService } from '@ngx-translate/core'
 import { of, throwError } from 'rxjs'
 import { FileSelectEvent } from 'primeng/fileupload'
 
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 import { PortalMessageService } from '@onecx/angular-integration-interface'
 
 import { ConfigExportImportAPIService, ObjectFit, WelcomeSnapshot } from 'src/app/shared/generated'
@@ -63,21 +64,21 @@ describe('WelcomeImportComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [
-        WelcomeImportComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('src/assets/i18n/de.json'),
-          en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [WelcomeImportComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([{ path: '', component: WelcomeImportComponent }]),
-        { provide: PortalMessageService, useValue: msgServiceSpy },
-        { provide: ConfigExportImportAPIService, useValue: eximServiceSpy }
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
+        { provide: ConfigExportImportAPIService, useValue: eximServiceSpy },
+        { provide: PortalMessageService, useValue: msgServiceSpy }
       ]
-    }).compileComponents()
+    })
+      .compileComponents()
+      .then(() => TestBed.inject(TranslateService).setFallbackLang('en'))
   }))
 
   beforeEach(() => {

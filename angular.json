@@ -14,6 +14,7 @@
           "builder": "ngx-build-plus:browser",
           "options": {
             "preserveSymlinks": true,
+            "extractLicenses": false,
             "outputPath": "dist/onecx-welcome-ui",
             "index": "src/index.html",
             "main": "src/main.ts",
@@ -45,7 +46,6 @@
               "buildOptimizer": false,
               "optimization": false,
               "vendorChunk": true,
-              "extractLicenses": false,
               "sourceMap": true,
               "namedChunks": true
             },

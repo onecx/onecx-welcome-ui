@@ -6,11 +6,12 @@ import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { provideNoopAnimations } from '@angular/platform-browser/animations'
 import { ActivatedRoute } from '@angular/router'
-import { TranslateTestingModule } from 'ngx-translate-testing'
+import { TranslateService } from '@ngx-translate/core'
 import { BehaviorSubject, of, throwError } from 'rxjs'
 import { NavigationEnd, provideRouter, Router } from '@angular/router'
 
 import { Workspace } from '@onecx/integration-interface'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 import { AppStateService, PortalMessageService, UserService } from '@onecx/angular-integration-interface'
 import { PermissionService, PortalPageComponent } from '@onecx/angular-utils'
 import { AngularAcceleratorModule } from '@onecx/angular-accelerator'
@@ -113,25 +114,23 @@ describe('WelcomeOverviewComponent', () => {
   beforeEach(waitForAsync(() => {
     appStateSubject = new BehaviorSubject<Workspace | undefined>(undefined)
     TestBed.configureTestingModule({
-      imports: [
-        WelcomeOverviewComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('src/assets/i18n/de.json'),
-          en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [WelcomeOverviewComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         provideNoopAnimations(),
         provideRouter([]),
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
-        { provide: SlotService, useValue: mockSlotService },
-        { provide: UserService, useValue: mockUserService },
         { provide: AppStateService, useValue: { currentWorkspace$: appStateSubject.asObservable() } },
+        { provide: ImagesInternalAPIService, useValue: imageServiceSpy },
         { provide: PermissionService, useValue: { hasPermission: () => of(true), getPermissions: () => of([]) } },
         { provide: PortalMessageService, useValue: msgServiceSpy },
-        { provide: ImagesInternalAPIService, useValue: imageServiceSpy }
+        { provide: SlotService, useValue: mockSlotService },
+        { provide: UserService, useValue: mockUserService }
       ]
     })
       // replace problematic components with mocks to avoid errors during testing
@@ -140,6 +139,7 @@ describe('WelcomeOverviewComponent', () => {
         add: { imports: [MockPortalPageComponent, MockOcxIfPermissionDirective] }
       })
       .compileComponents()
+      .then(() => TestBed.inject(TranslateService).setFallbackLang('en'))
   }))
 
   beforeEach(() => {

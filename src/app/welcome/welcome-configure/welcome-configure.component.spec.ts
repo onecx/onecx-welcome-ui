@@ -6,11 +6,12 @@ import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { provideNoopAnimations } from '@angular/platform-browser/animations'
 import { ActivatedRoute } from '@angular/router'
-import { TranslateTestingModule } from 'ngx-translate-testing'
+import { TranslateService } from '@ngx-translate/core'
 import { BehaviorSubject, firstValueFrom, of, throwError } from 'rxjs'
 import FileSaver from 'file-saver'
 
 import { Workspace } from '@onecx/integration-interface'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 import { AngularAcceleratorModule, BreadcrumbService, PageHeaderComponent } from '@onecx/angular-accelerator'
 import {
   AppStateService,
@@ -138,27 +139,25 @@ describe('WelcomeConfigureComponent', () => {
     appStateSubject = new BehaviorSubject<Workspace | undefined>(undefined)
     langSubject = new BehaviorSubject<string>('de')
     TestBed.configureTestingModule({
-      imports: [
-        WelcomeConfigureComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('src/assets/i18n/de.json'),
-          en: require('src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [WelcomeConfigureComponent],
       providers: [
         BreadcrumbService,
         provideHttpClient(),
         provideHttpClientTesting(),
         provideNoopAnimations(),
-        { provide: Location, useValue: locationSpy },
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
         { provide: AppStateService, useValue: { currentWorkspace$: appStateSubject } },
+        { provide: ConfigExportImportAPIService, useValue: eximServiceSpy },
         { provide: ConfigurationService, useValue: configServiceSpy },
-        { provide: UserService, useValue: { lang$: langSubject, profile$: new BehaviorSubject<any>({}) } },
+        { provide: ImagesInternalAPIService, useValue: imageServiceSpy },
+        { provide: Location, useValue: locationSpy },
         { provide: PermissionService, useValue: { hasPermission: () => of(true), getPermissions: () => of([]) } },
         { provide: PortalMessageService, useValue: msgServiceSpy },
-        { provide: ImagesInternalAPIService, useValue: imageServiceSpy },
-        { provide: ConfigExportImportAPIService, useValue: eximServiceSpy }
+        { provide: UserService, useValue: { lang$: langSubject, profile$: new BehaviorSubject<any>({}) } }
       ]
     })
       // replace problematic components with mocks to avoid errors during testing
@@ -167,6 +166,7 @@ describe('WelcomeConfigureComponent', () => {
         add: { imports: [MockPageHeaderComponent, MockOcxContentComponent, MockPortalPageComponent] }
       })
       .compileComponents()
+      .then(() => TestBed.inject(TranslateService).setFallbackLang('en'))
   }))
 
   beforeEach(() => {

@@ -1,6 +1,7 @@
 import { TestBed, ComponentFixture } from '@angular/core/testing'
-import { TranslateTestingModule } from 'ngx-translate-testing'
+import { TranslateService } from '@ngx-translate/core'
 
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 import type { ImageDataResponse, ImageInfo, ObjectFit } from 'src/app/shared/generated'
 import { ImageItemComponent } from './image-item.component'
 
@@ -26,16 +27,17 @@ describe('ImageItemComponent', () => {
     spyOn(URL, 'createObjectURL').and.returnValue('blob:http://localhost/mock-blob-123')
 
     await TestBed.configureTestingModule({
-      imports: [
-        ImageItemComponent,
-        TranslateTestingModule.withTranslations({
+      imports: [ImageItemComponent],
+      providers: [
+        provideTranslateTestingService({
           en: {
             'DIALOG.DETAIL.PIC': 'Picture',
             'DIALOG.DETAIL.TOOLTIP': 'Tooltip Text'
           }
-        }).withDefaultLanguage('en')
+        })
       ]
     }).compileComponents()
+    TestBed.inject(TranslateService).setFallbackLang('en')
 
     fixture = TestBed.createComponent(ImageItemComponent)
     component = fixture.componentInstance
