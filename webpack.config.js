@@ -1,3 +1,4 @@
+const webpack = require('webpack')
 const { ModifyEntryPlugin } = require('@angular-architects/module-federation/src/utils/modify-entry-plugin')
 const { share, withModuleFederationPlugin } = require('@angular-architects/module-federation/webpack')
 const { ModifySourcePlugin, ReplaceOperation } = require('modify-source-webpack-plugin')
@@ -26,6 +27,7 @@ const config = withModuleFederationPlugin({
     '@onecx/angular-testing': { requiredVersion: 'auto', includeSecondaries: true },
     '@onecx/angular-utils': { requiredVersion: 'auto', includeSecondaries: true },
     '@onecx/angular-webcomponents': { requiredVersion: 'auto', includeSecondaries: true },
+    '@onecx/angular-standalone-shell': { requiredVersion: 'auto', includeSecondaries: true },
     '@onecx/integration-interface': { requiredVersion: 'auto', includeSecondaries: true }
   })
 })
@@ -72,7 +74,14 @@ const modifyMaterialPlugin = new ModifySourcePlugin({
 
 module.exports = {
   ...config,
-  plugins: [...plugins, modifyPrimeNgPlugin, modifyMaterialPlugin],
+  plugins: [
+    ...plugins,
+    modifyPrimeNgPlugin,
+    modifyMaterialPlugin,
+    new webpack.DefinePlugin({
+      ngDevMode: true
+    })
+  ],
   module: { parser: { javascript: { importMeta: false } } },
   output: { uniqueName: 'onecx-welcome-ui', publicPath: 'auto' },
   experiments: { ...config.experiments, topLevelAwait: true },
