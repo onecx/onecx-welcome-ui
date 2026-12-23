@@ -1,6 +1,6 @@
-import { DoBootstrap, Injector, NgModule, inject, provideAppInitializer } from '@angular/core'
+import { DoBootstrap, inject, Injector, NgModule, provideAppInitializer } from '@angular/core'
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
-import { provideNoopAnimations } from '@angular/platform-browser/animations'
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations'
 import { RouterModule, Routes, Router } from '@angular/router'
 import { provideMissingTranslationHandler, provideTranslateLoader, provideTranslateService } from '@ngx-translate/core'
 
@@ -28,11 +28,17 @@ const routes: Routes = [
   }
 ]
 @NgModule({
-  imports: [AppEntrypointComponent, AngularAcceleratorModule, AngularAuthModule, RouterModule.forRoot(routes)],
+  imports: [
+    AppEntrypointComponent,
+    AngularAcceleratorModule,
+    AngularAuthModule,
+    BrowserAnimationsModule,
+    RouterModule.forRoot(routes)
+  ],
   providers: [
     ConfigurationService,
     LabelResolver,
-    provideNoopAnimations(),
+    { provide: Configuration, useFactory: apiConfigProvider },
     provideAppInitializer(() => {
       const initializerFn = initializeRouter(inject(Router), inject(AppStateService))
       return initializerFn()
@@ -44,8 +50,7 @@ const routes: Routes = [
       loader: provideTranslateLoader(OnecxTranslateLoader),
       missingTranslationHandler: provideMissingTranslationHandler(MultiLanguageMissingTranslationHandler)
     }),
-    provideTranslationPathFromMeta(import.meta.url, 'assets/i18n/'),
-    { provide: Configuration, useFactory: apiConfigProvider }
+    provideTranslationPathFromMeta(import.meta.url, 'assets/i18n/')
   ]
 })
 export class OneCXWelcomeModule implements DoBootstrap {
